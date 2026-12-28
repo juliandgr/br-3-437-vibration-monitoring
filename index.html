@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BR 3-437 // VIBRATION MONITORING CONTROL</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';document.head.appendChild(s);"></script>
+    <style>
+        :root {
+            --bg: #ECEBE4;
+            --surface: #F7F6F0;
+            --surface-alt: #E2E0D6;
+            --ink: #0E0E0E;
+            --ink-muted: #55534A;
+            --border: 2px solid #0E0E0E;
+            --border-thin: 1px solid #0E0E0E;
+            --shadow: 5px 5px 0 #0E0E0E;
+            --shadow-sm: 3px 3px 0 #0E0E0E;
+            --accent-hazard: #FF3B00;
+            --accent-warn: #F0C400;
+            --accent-ok: #00A859;
+            --accent-blue: #0047FF;
+            --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+            --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            border-radius: 0 !important;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            background-image:
+                linear-gradient(rgba(14, 14, 14, 0.055) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(14, 14, 14, 0.055) 1px, transparent 1px);
+            background-size: 28px 28px;
+            color: var(--ink);
+            font-family: var(--font-display);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .page {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px 20px 64px;
+        }
+
+        /* ── TOP HEADER ─────────────────────────────────────── */
+        .topbar {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 20px;
+            align-items: stretch;
+            background: var(--surface);
+            border: var(--border);
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+        }
+
+        .topbar-main {
+            padding: 24px 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .kicker {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .kicker .tag {
+            background: var(--ink);
+            color: var(--surface);
+            padding: 2px 7px;
+            letter-spacing: 0.1em;
+        }
+
+        .kicker .tag-hazard {
+            background: var(--accent-hazard);
+            color: #fff;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.9rem, 3.6vw, 3rem);
+            line-height: 0.96;
+            letter-spacing: -0.04em;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .meta-line {
+            margin-top: 12px;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--ink-muted);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .meta-line strong {
+            color: var(--ink);
+        }
+
+        .topbar-side {
+            border-left: var(--border);
+            padding: 20px 26px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            background: var(--surface-alt);
+            min-width: 190px;
+        }
+
+        .topbar-side img {
+            height: 46px;
+            width: auto;
+            display: block;
+            filter: contrast(1.1);
+        }
+
+        .agency-code {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        /* ── HERO 3D LOW-POLY VIEWPORT ──────────────────────── */
+        .viewport-shell {
+            background: var(--ink);
+            border: var(--border);
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .viewport-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 14px;
+            background: var(--surface);
+            border-bottom: var(--border);
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .viewport-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-hazard);
+            display: inline-block;
+            animation: blink 1.4s steps(2, start) infinite;
+        }
+
+        @keyframes blink {
+            to { visibility: hidden; }
+        }
+
+        .cam-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .cam-btn {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            background: var(--bg);
+            color: var(--ink);
+            border: 1.5px solid var(--ink);
+            padding: 4px 10px;
+            cursor: pointer;
+            transition: background 0.12s, color 0.12s;
+        }
+
+        .cam-btn:hover,
+        .cam-btn.active {
+            background: var(--ink);
+            color: var(--surface);
+        }
+
+        .viewport-stage {
+            position: relative;
+            height: 430px;
+            width: 100%;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 35%, #22252c 0%, #101114 100%);
+            cursor: grab;
+        }
+
+        .viewport-stage:active {
+            cursor: grabbing;
+        }
+
+        #scene3d {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        #labels3d {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .lbl-tag {
+            position: absolute;
+            transform: translate(-50%, -100%);
+            font-family: var(--font-mono);
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 2px 6px;
+            white-space: nowrap;
+            border: 1px solid rgba(236, 235, 228, 0.35);
+            background: rgba(14, 14, 14, 0.82);
+            color: #ECEBE4;
+        }
+
+        .lbl-seismo {
+            background: #FF3B00;
+            color: #FFFFFF;
+            border-color: #0E0E0E;
+            font-size: 9.5px;
+            padding: 1px 5px;
+        }
+
+        .lbl-seismo.phase-pre { background: #F0C400; color: #0E0E0E; }
+        .lbl-seismo.phase-post { background: #00A859; color: #FFFFFF; }
+
+        .lbl-finding {
+            background: #0E0E0E;
+            color: #F0C400;
+            border: 1.5px solid #F0C400;
+            font-size: 10px;
+            padding: 3px 8px;
+        }
+
+        .hud-corner {
+            position: absolute;
+            font-family: var(--font-mono);
+            font-size: 0.66rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #ECEBE4;
+            pointer-events: none;
+            background: rgba(14, 14, 14, 0.72);
+            border: 1px solid rgba(236, 235, 228, 0.35);
+            padding: 5px 8px;
+        }
+
+        .hud-tl { top: 12px; left: 12px; }
+        .hud-tr { top: 12px; right: 12px; text-align: right; }
+        .hud-bl { bottom: 12px; left: 12px; display: flex; gap: 14px; flex-wrap: wrap; }
+        .hud-br { bottom: 12px; right: 12px; color: rgba(236, 235, 228, 0.68); }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .swatch {
+            width: 9px;
+            height: 9px;
+            display: inline-block;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        /* ── KPI STRIP ──────────────────────────────────────── */
+        .kpi-strip {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            border: var(--border);
+            box-shadow: var(--shadow);
+            background: var(--surface);
+            margin-bottom: 24px;
+        }
+
+        .kpi-cell {
+            padding: 16px 18px;
+            border-right: var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .kpi-cell:last-child {
+            border-right: none;
+        }
+
+        .kpi-label {
+            font-family: var(--font-mono);
+            font-size: 0.66rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+        }
+
+        .kpi-val {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.1;
+        }
+
+        .kpi-sub {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            color: var(--ink-muted);
+        }
+
+        /* ── MAIN LAYOUT GRID ───────────────────────────────── */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .panel-head {
+            padding: 14px 18px;
+            border-bottom: var(--border);
+            background: var(--surface-alt);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .panel-title {
+            margin: 0;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .panel-body {
+            padding: 18px;
+        }
+
+        .left-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* ── TIMER ──────────────────────────────────────────── */
+        .timer-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            border: var(--border);
+            background: var(--bg);
+            margin-top: 14px;
+        }
+
+        .t-cell {
+            padding: 14px 6px;
+            text-align: center;
+            border-right: var(--border-thin);
+        }
+
+        .t-cell:last-child {
+            border-right: none;
+        }
+
+        .t-num {
+            font-family: var(--font-mono);
+            font-size: 1.55rem;
+            font-weight: 700;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .t-num.mode-elapsed { color: var(--accent-ok); }
+        .t-num.mode-count { color: var(--accent-blue); }
+
+        .t-lbl {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--ink-muted);
+            margin-top: 5px;
+        }
+
+        .timer-caption {
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            color: var(--ink-muted);
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .timer-caption strong {
+            color: var(--ink);
+        }
+
+        /* ── PROPERTIES ─────────────────────────────────────── */
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-bottom: 14px;
+        }
+
+        .filter-btn {
+            font-family: var(--font-mono);
+            font-size: 0.64rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            border: 1.5px solid var(--ink);
+            background: var(--bg);
+            color: var(--ink);
+            padding: 4px 8px;
+            cursor: pointer;
+        }
+
+        .filter-btn.active {
+            background: var(--ink);
+            color: var(--surface);
+        }
+
+        .prop-group {
+            border-top: var(--border-thin);
+            padding: 12px 0;
+        }
+
+        .prop-group:first-of-type {
+            border-top: none;
+            padding-top: 0;
+        }
+
+        .prop-group:last-of-type {
+            padding-bottom: 0;
+        }
+
+        .prop-group-title {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin: 0 0 6px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .prop-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            line-height: 1.65;
+            color: var(--ink-muted);
+        }
+
+        .prop-list li strong {
+            color: var(--ink);
+        }
+
+        .prop-note {
+            margin-top: 14px;
+            padding: 10px 12px;
+            border: var(--border-thin);
+            background: var(--bg);
+            font-family: var(--font-mono);
+            font-size: 0.69rem;
+            line-height: 1.45;
+            color: var(--ink-muted);
+        }
+
+        .prop-note strong {
+            color: var(--ink);
+        }
+
+        /* ── TABS ───────────────────────────────────────────── */
+        .tabs-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            border-bottom: var(--border);
+            background: var(--surface-alt);
+        }
+
+        .tab-btn {
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 16px 12px;
+            border: none;
+            border-right: var(--border);
+            background: transparent;
+            color: var(--ink-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.12s, color 0.12s;
+        }
+
+        .tab-btn:last-child {
+            border-right: none;
+        }
+
+        .tab-btn:hover {
+            background: var(--bg);
+            color: var(--ink);
+        }
+
+        .tab-btn.active {
+            background: var(--ink);
+            color: var(--surface);
+        }
+
+        .tab-btn.tab-findings.active {
+            background: var(--accent-hazard);
+            color: #fff;
+        }
+
+        .tab-count {
+            display: inline-block;
+            padding: 1px 6px;
+            font-size: 0.64rem;
+            background: var(--accent-hazard);
+            color: #fff;
+        }
+
+        .tab-btn.tab-findings.active .tab-count {
+            background: var(--ink);
+            color: #fff;
+        }
+
+        .tab-pane {
+            display: none;
+            padding: 26px;
+            animation: stepIn 0.18s ease-out;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        @keyframes stepIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pane-heading {
+            margin: 0 0 6px 0;
+            font-size: 1.55rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            text-transform: uppercase;
+        }
+
+        .pane-sub {
+            margin: 0 0 22px 0;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--ink-muted);
+            line-height: 1.55;
+        }
+
+        /* ── CALLOUT ────────────────────────────────────────── */
+        .callout {
+            border: var(--border);
+            background: var(--bg);
+            padding: 14px 16px;
+            margin-bottom: 22px;
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 14px;
+            align-items: start;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .callout-badge {
+            font-family: var(--font-mono);
+            font-size: 0.66rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            background: var(--accent-hazard);
+            color: #fff;
+            padding: 4px 8px;
+        }
+
+        .callout-text {
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        /* ── CARDS GRID ─────────────────────────────────────── */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .brut-card {
+            border: var(--border);
+            background: var(--bg);
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.12s, box-shadow 0.12s;
+        }
+
+        .brut-card:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 5px 5px 0 var(--ink);
+        }
+
+        .card-tag {
+            font-family: var(--font-mono);
+            font-size: 0.64rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            padding: 3px 7px;
+            width: fit-content;
+            border: 1.5px solid var(--ink);
+        }
+
+        .tag-red { background: var(--accent-hazard); color: #fff; border-color: var(--ink); }
+        .tag-yellow { background: var(--accent-warn); color: var(--ink); }
+        .tag-blue { background: var(--accent-blue); color: #fff; }
+        .tag-green { background: var(--accent-ok); color: #fff; }
+        .tag-ink { background: var(--ink); color: var(--surface); }
+
+        .brut-card h3 {
+            margin: 0;
+            font-size: 1.12rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.15;
+            text-transform: uppercase;
+        }
+
+        .brut-card p {
+            margin: 0;
+            font-size: 0.88rem;
+            line-height: 1.5;
+            color: var(--ink-muted);
+        }
+
+        .card-metric {
+            margin-top: auto;
+            padding-top: 12px;
+            border-top: var(--border-thin);
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        /* ── THRESHOLD BARS ─────────────────────────────────── */
+        .spec-box {
+            border: var(--border);
+            background: var(--surface);
+            padding: 18px;
+        }
+
+        .spec-box-title {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin: 0 0 14px 0;
+        }
+
+        .gauge-row {
+            display: grid;
+            grid-template-columns: 200px 1fr 120px;
+            gap: 14px;
+            align-items: center;
+            margin-bottom: 12px;
+            font-family: var(--font-mono);
+            font-size: 0.74rem;
+        }
+
+        .gauge-row:last-child { margin-bottom: 0; }
+
+        .gauge-track {
+            height: 18px;
+            border: 1.5px solid var(--ink);
+            background: var(--bg);
+            position: relative;
+        }
+
+        .gauge-fill {
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .gauge-marker {
+            position: absolute;
+            top: -4px;
+            bottom: -4px;
+            width: 2px;
+            background: var(--ink);
+        }
+
+        /* ── TIMELINE LIST ──────────────────────────────────── */
+        .tl-list {
+            border: var(--border);
+            background: var(--bg);
+        }
+
+        .tl-row {
+            display: grid;
+            grid-template-columns: 190px 1fr;
+            border-bottom: var(--border-thin);
+        }
+
+        .tl-row:last-child {
+            border-bottom: none;
+        }
+
+        .tl-date-col {
+            padding: 18px;
+            border-right: var(--border);
+            background: var(--surface-alt);
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .tl-row.is-critical .tl-date-col {
+            background: var(--accent-hazard);
+            color: #fff;
+        }
+
+        .tl-desc-col {
+            padding: 18px 20px;
+        }
+
+        .tl-desc-col h3 {
+            margin: 0 0 6px 0;
+            font-size: 1.08rem;
+            text-transform: uppercase;
+            letter-spacing: -0.02em;
+        }
+
+        .tl-desc-col p {
+            margin: 0;
+            font-size: 0.9rem;
+            line-height: 1.55;
+            color: var(--ink-muted);
+        }
+
+        /* ── FINDINGS LIST ──────────────────────────────────── */
+        .finding-row {
+            border: var(--border);
+            background: var(--bg);
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .finding-row:last-child { margin-bottom: 0; }
+
+        .finding-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 16px;
+            border-bottom: var(--border-thin);
+            background: var(--surface-alt);
+        }
+
+        .finding-head.critical {
+            background: var(--ink);
+            color: var(--surface);
+        }
+
+        .finding-head h3 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: -0.01em;
+        }
+
+        .finding-body {
+            padding: 14px 16px;
+            font-size: 0.9rem;
+            line-height: 1.55;
+            color: var(--ink-muted);
+        }
+
+        .finding-body strong {
+            color: var(--ink);
+        }
+
+        .finding-action {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--ink);
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--ink);
+        }
+
+        /* ── FOOTER ─────────────────────────────────────────── */
+        .footer {
+            margin-top: 24px;
+            border-top: var(--border);
+            padding-top: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 10px;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--ink-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        /* ── RESPONSIVE ─────────────────────────────────────── */
+        @media (max-width: 1080px) {
+            .main-grid { grid-template-columns: 1fr; }
+            .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+            .kpi-cell { border-bottom: var(--border); }
+            .cards-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 720px) {
+            .topbar { grid-template-columns: 1fr; }
+            .topbar-side { border-left: none; border-top: var(--border); flex-direction: row; justify-content: flex-start; }
+            .tabs-bar { grid-template-columns: repeat(2, 1fr); }
+            .tab-btn { border-bottom: var(--border); }
+            .tl-row { grid-template-columns: 1fr; }
+            .tl-date-col { border-right: none; border-bottom: var(--border); }
+            .gauge-row { grid-template-columns: 1fr; gap: 6px; }
+            .viewport-stage { height: 290px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+
+        <!-- HEADER -->
+        <header class="topbar">
+            <div class="topbar-main">
+                <div class="kicker">
+                    <span class="tag">CONTRACT T202007303</span>
+                    <span class="tag">SUBMITTAL #022R1 // 605515</span>
+                    <span class="tag tag-hazard">REVISE &amp; RESUBMIT</span>
+                </div>
+                <h1>BR 3-437 Vibration Monitoring Control</h1>
+                <div class="meta-line">
+                    <span><strong>SITE:</strong> SR 54 (Lighthouse Rd) over Assawoman Bay, Sussex County, DE</span>
+                    <span><strong>CONTRACTOR:</strong> Richard E. Pierson Construction</span>
+                    <span><strong>FIRM:</strong> Dayton Documentation</span>
+                </div>
+            </div>
+            <div class="topbar-side">
+                <div class="agency-code">BR 3-437<br>SR 54 // DE 19975</div>
+            </div>
+        </header>
+
+        <!-- 3D SITE VIEWPORT -->
+        <section class="viewport-shell">
+            <div class="viewport-bar">
+                <div class="viewport-title">
+                    <span class="live-dot"></span>
+                    <span id="viewport-mode-label">SITE MODEL — DURING CONSTRUCTION</span>
+                </div>
+                <div class="cam-controls">
+                    <button class="cam-btn active" id="btn-p2" onclick="setTrestlePhase('north')">P2: NORTH TRESTLES</button>
+                    <button class="cam-btn" id="btn-p3" onclick="setTrestlePhase('south')">P3: SOUTH TRESTLES</button>
+                    <button class="cam-btn active" data-cam="iso" onclick="setCamera('iso', this)">ISO</button>
+                    <button class="cam-btn" data-cam="top" onclick="setCamera('top', this)">TOP</button>
+                    <button class="cam-btn" data-cam="side" onclick="setCamera('side', this)">ELEV</button>
+                    <button class="cam-btn" id="btn-wire" onclick="toggleWireframe()">WIRE</button>
+                    <button class="cam-btn active" id="btn-spin" onclick="toggleSpin()">AUTO-ORBIT</button>
+                </div>
+            </div>
+            <div class="viewport-stage" id="stage3d">
+                <canvas id="scene3d"></canvas>
+                <div id="labels3d"></div>
+                <div class="hud-corner hud-tl">
+                    W ← SELBYVILLE // E → FENWICK ISLAND<br>
+                    ASSAWOMAN BAY ("THE DITCH")
+                </div>
+                <div class="hud-corner hud-tr" id="hud-phase-note">
+                    6 SEISMOGRAPHS ACTIVE<br>
+                    LIMIT: 0.50 IN/SEC PPV
+                </div>
+                <div class="hud-corner hud-bl">
+                    <span class="legend-item"><span class="swatch" style="background:#FF3B00"></span>SEISMOGRAPH / ALERT</span>
+                    <span class="legend-item"><span class="swatch" style="background:#F0C400"></span>COMMERCIAL</span>
+                    <span class="legend-item"><span class="swatch" style="background:#ECEBE4"></span>RESIDENTIAL</span>
+                    <span class="legend-item"><span class="swatch" style="background:#0047FF"></span>WATER / OPTICAL</span>
+                </div>
+                <div class="hud-corner hud-br">DRAG TO ORBIT</div>
+            </div>
+        </section>
+
+        <!-- KPI STRIP -->
+        <section class="kpi-strip">
+            <div class="kpi-cell">
+                <span class="kpi-label">Action Threshold</span>
+                <span class="kpi-val">0.35</span>
+                <span class="kpi-sub">in/sec PPV (24h plan)</span>
+            </div>
+            <div class="kpi-cell">
+                <span class="kpi-label">Max Limit (USBM)</span>
+                <span class="kpi-val" style="color:var(--accent-hazard)">0.50</span>
+                <span class="kpi-sub">in/sec PPV (stop-work)</span>
+            </div>
+            <div class="kpi-cell">
+                <span class="kpi-label">Field Seismographs</span>
+                <span class="kpi-val">06</span>
+                <span class="kpi-sub">Remote, yearly calibrated</span>
+            </div>
+            <div class="kpi-cell">
+                <span class="kpi-label">Alert Recipients</span>
+                <span class="kpi-val">≤ 05</span>
+                <span class="kpi-sub">Incl. N. Dean &amp; S. Powell</span>
+            </div>
+            <div class="kpi-cell">
+                <span class="kpi-label">H&amp;V Limits</span>
+                <span class="kpi-val">0.10″</span>
+                <span class="kpi-sub">Alert / 0.125″ suspend</span>
+            </div>
+        </section>
+
+        <!-- MAIN WORKSPACE GRID -->
+        <div class="main-grid">
+
+            <!-- LEFT COLUMN -->
+            <aside class="left-stack">
+
+                <!-- TIMER PANEL -->
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2 class="panel-title" id="timer-title">00 // Project Clock</h2>
+                        <span class="card-tag tag-ink" id="timer-badge">LIVE</span>
+                    </div>
+                    <div class="panel-body">
+                        <p class="timer-caption" id="timer-desc">Reference start date: <strong>October 1, 2026</strong>.</p>
+                        <div class="timer-grid">
+                            <div class="t-cell">
+                                <div class="t-num" id="cd-days">00</div>
+                                <div class="t-lbl">Days</div>
+                            </div>
+                            <div class="t-cell">
+                                <div class="t-num" id="cd-hours">00</div>
+                                <div class="t-lbl">Hrs</div>
+                            </div>
+                            <div class="t-cell">
+                                <div class="t-num" id="cd-mins">00</div>
+                                <div class="t-lbl">Min</div>
+                            </div>
+                            <div class="t-cell">
+                                <div class="t-num" id="cd-secs">00</div>
+                                <div class="t-lbl">Sec</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MONITORED PROPERTIES -->
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2 class="panel-title">01 // Monitored Properties</h2>
+                        <span class="card-tag tag-ink">21+ LOCS</span>
+                    </div>
+                    <div class="panel-body">
+                        <div class="filter-row">
+                            <button class="filter-btn active" onclick="filterProps('all', this)">ALL</button>
+                            <button class="filter-btn" onclick="filterProps('commercial', this)">COMM</button>
+                            <button class="filter-btn" onclick="filterProps('residential', this)">RES</button>
+                            <button class="filter-btn" onclick="filterProps('fenwick', this)">FENWICK</button>
+                        </div>
+
+                        <div class="prop-group" data-group="commercial">
+                            <h3 class="prop-group-title">
+                                <span>Commercial — Selbyville</span>
+                                <span class="card-tag tag-yellow">2</span>
+                            </h3>
+                            <ul class="prop-list">
+                                <li><strong>Papa Grande’s</strong> — 38929 Madison Ave</li>
+                                <li><strong>Catch 54</strong> — 38931 Madison Ave</li>
+                            </ul>
+                        </div>
+
+                        <div class="prop-group" data-group="fenwick">
+                            <h3 class="prop-group-title">
+                                <span>Harpoon Hanna’s — Fenwick Is.</span>
+                                <span class="card-tag tag-red">3</span>
+                            </h3>
+                            <ul class="prop-list">
+                                <li><strong>Harpoon Rd Complex:</strong> #39064, #39034, #39084</li>
+                                <li>Waterfront commercial complex (est. 1983)</li>
+                            </ul>
+                        </div>
+
+                        <div class="prop-group" data-group="residential">
+                            <h3 class="prop-group-title">
+                                <span>Residential — Selbyville</span>
+                                <span class="card-tag tag-ink">18</span>
+                            </h3>
+                            <ul class="prop-list">
+                                <li><strong>Bennett Ave:</strong> #38832, #38857, #38929, #38932</li>
+                                <li><strong>Madison Ave:</strong> #16–26, #38933, #38937, #38931, #13386, #13387, #13389, #13391, #13393</li>
+                                <li><strong>Jefferson Ave:</strong> #13382, #13383, #13387</li>
+                                <li><strong>Monroe Ave:</strong> #38935, #38939</li>
+                            </ul>
+                        </div>
+
+                        <div class="prop-note">
+                            <strong>BUSINESS CLAUSE:</strong> Pre- &amp; post-construction inspections must be performed without severely inhibiting business operations or personal use of property owners.
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- RIGHT COLUMN: PHASE TABS -->
+            <main class="panel">
+                <nav class="tabs-bar" role="tablist">
+                    <button class="tab-btn" role="tab" onclick="openTab(event, 'pre-construction', 'pre')">01 Pre-Con</button>
+                    <button class="tab-btn active" role="tab" onclick="openTab(event, 'during-construction', 'during')">02 During</button>
+                    <button class="tab-btn" role="tab" onclick="openTab(event, 'post-construction', 'post')">03 Post-Con</button>
+                    <button class="tab-btn tab-findings" role="tab" onclick="openTab(event, 'findings', 'findings')">04 Findings <span class="tab-count">3</span></button>
+                </nav>
+
+                <!-- PRE-CONSTRUCTION -->
+                <div id="pre-construction" class="tab-pane">
+                    <h2 class="pane-heading">Setup &amp; Baseline Gate</h2>
+                    <p class="pane-sub">Mandatory requirements prior to October 1, 2026 mobilization. Dates are projected backwards from the start date using MCP rules (30-day &amp; 7-day minimums).</p>
+
+                    <div class="callout">
+                        <span class="callout-badge">ACTION REQ</span>
+                        <div class="callout-text">
+                            Exact seismograph locations and structural classifications (thresholds ranging <strong>0.10 to 1.5 in/sec</strong>) remain pending the Pre-Construction Condition Survey. Confirm RE approval before Oct 1.
+                        </div>
+                    </div>
+
+                    <div class="tl-list">
+                        <div class="tl-row">
+                            <div class="tl-date-col">
+                                <span>SEP 01, 2026</span>
+                                <span class="card-tag tag-ink">T−30 DAYS</span>
+                            </div>
+                            <div class="tl-desc-col">
+                                <h3>Pre-Construction Condition Report</h3>
+                                <p>Submit to Resident Engineer (RE) for review and approval at least 30 days prior to work. Includes color PDF documentation and Dropbox link to original high-resolution photos of pre-existing conditions.</p>
+                            </div>
+                        </div>
+                        <div class="tl-row">
+                            <div class="tl-date-col">
+                                <span>SEP 24–30, 2026</span>
+                                <span class="card-tag tag-blue">7-DAY MIN</span>
+                            </div>
+                            <div class="tl-desc-col">
+                                <h3>Ambient Logging &amp; Optical H&amp;V Baseline</h3>
+                                <p>Continuous ambient ground vibration logging for at least 7 days pre-construction. Optical Horizontal &amp; Vertical (H&amp;V) control points read twice daily over the same 7-day window.</p>
+                            </div>
+                        </div>
+                        <div class="tl-row is-critical">
+                            <div class="tl-date-col">
+                                <span>SEP 30, 2026</span>
+                                <span class="card-tag tag-ink">HARD GATE</span>
+                            </div>
+                            <div class="tl-desc-col">
+                                <h3>Baseline Submission Deadline</h3>
+                                <p>Baseline H&amp;V readings must be delivered to the project team on or before Sep 30. <strong>Construction activities cannot commence</strong> until baseline data is submitted.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DURING CONSTRUCTION -->
+                <div id="during-construction" class="tab-pane active">
+                    <h2 class="pane-heading">Active Monitoring Operations</h2>
+                    <p class="pane-sub">Continuous, daily, and weekly obligations while sheet piles, cofferdams, pile driving, and heavy equipment operations are active.</p>
+
+                    <div class="cards-grid">
+                        <article class="brut-card">
+                            <span class="card-tag tag-red">● REAL-TIME</span>
+                            <h3>Ground Vibration</h3>
+                            <p>Six (6) remote, yearly-calibrated Instantel / White / Omnidots seismographs log PPV continuously. Instant automated alerts email ≤ 5 recipients (incl. Nick Dean &amp; Sarah Powell).</p>
+                            <div class="card-metric">ACTION 0.35 / LIMIT 0.50 IN/S</div>
+                        </article>
+
+                        <article class="brut-card">
+                            <span class="card-tag tag-yellow">2× DAILY</span>
+                            <h3>Optical H&amp;V Survey</h3>
+                            <p>Surveying prisms within 300 ft of vibration work read twice daily. Automated alerts fire after 2 sequential readings breach limits to filter single-reading anomalies.</p>
+                            <div class="card-metric">ALERT 0.100″ / STOP 0.125″</div>
+                        </article>
+
+                        <article class="brut-card">
+                            <span class="card-tag tag-blue">WEEKLY</span>
+                            <h3>Summary Report</h3>
+                            <p>Weekly analytical vibration &amp; H&amp;V report reviewed by Delaware-licensed PE, including active calibration certificates, submitted to the project team.</p>
+                            <div class="card-metric">DUE ≤ 5 BUSINESS DAYS</div>
+                        </article>
+                    </div>
+
+                    <div class="spec-box">
+                        <h3 class="spec-box-title">FIG 02 // Threshold &amp; Tolerance Envelope</h3>
+
+                        <div class="gauge-row">
+                            <span>PPV — Ground Vibration</span>
+                            <div class="gauge-track">
+                                <div class="gauge-fill" style="width:70%; background: var(--accent-warn);"></div>
+                                <div class="gauge-fill" style="width:30%; left:70%; background: var(--accent-hazard);"></div>
+                                <div class="gauge-marker" style="left:70%"></div>
+                            </div>
+                            <span><strong>0.35</strong> / 0.50 in/s</span>
+                        </div>
+
+                        <div class="gauge-row">
+                            <span>H&amp;V — Displacement</span>
+                            <div class="gauge-track">
+                                <div class="gauge-fill" style="width:80%; background: var(--accent-blue);"></div>
+                                <div class="gauge-fill" style="width:20%; left:80%; background: var(--accent-hazard);"></div>
+                                <div class="gauge-marker" style="left:80%"></div>
+                            </div>
+                            <span><strong>0.100″</strong> / 0.125″</span>
+                        </div>
+
+                        <div class="gauge-row">
+                            <span>Leica TPS1200 Error*</span>
+                            <div class="gauge-track">
+                                <div class="gauge-fill" style="width:79%; background: var(--ink);"></div>
+                                <div class="gauge-marker" style="left:80%; background: var(--accent-hazard);"></div>
+                            </div>
+                            <span><strong>2.0 mm</strong> vs 2.54 mm</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- POST-CONSTRUCTION -->
+                <div id="post-construction" class="tab-pane">
+                    <h2 class="pane-heading">Post-Construction</h2>
+                    <p class="pane-sub">Closeout monitoring after vibration work ends.</p>
+
+                    <div class="tl-list">
+                        <div class="tl-row">
+                            <div class="tl-date-col">
+                                <span>NEXT 3 MONTHS</span>
+                                <span class="card-tag tag-green">POST-PILE</span>
+                            </div>
+                            <div class="tl-desc-col">
+                                <h3>Post-Pile H&amp;V Monitoring</h3>
+                                <p>Daily optical H&amp;V readings for <strong>3 months after</strong> pile construction ends.</p>
+                            </div>
+                        </div>
+                        <div class="tl-row is-critical">
+                            <div class="tl-date-col">
+                                <span>END + 10 DAYS</span>
+                                <span class="card-tag tag-ink">MAX DEADLINE</span>
+                            </div>
+                            <div class="tl-desc-col">
+                                <h3>Final Condition Report</h3>
+                                <p>Re-inspect properties and submit comparative PDF report + photos within <strong>10 days</strong> after vibration work finishes.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FINDINGS -->
+                <div id="findings" class="tab-pane">
+                    <h2 class="pane-heading">Audit Findings</h2>
+                    <p class="pane-sub">Submittal #022R1 review against USBM RI 8507, equipment datasheets, PE records, and local code.</p>
+
+                    <div class="finding-row">
+                        <div class="finding-head critical">
+                            <h3>01 // Optical Equipment Accuracy Flaw</h3>
+                            <span class="card-tag tag-red">CRITICAL</span>
+                        </div>
+                        <div class="finding-body">
+                            Alert threshold is <strong>0.10″ (2.54 mm)</strong>, but the proposed <strong>Leica TPS1200</strong> (Appendix D) is rated at <strong>2 mm + 2 ppm</strong>—too close to the threshold to separate movement from noise.
+                            <div class="finding-action">→ ACTION: Require higher-precision AMTS (e.g., Leica TM60) or digital auto-levels.</div>
+                        </div>
+                    </div>
+
+                    <div class="finding-row">
+                        <div class="finding-head critical">
+                            <h3>02 // Fenwick Island Noise Ordinance</h3>
+                            <span class="card-tag tag-red">CRITICAL</span>
+                        </div>
+                        <div class="finding-body">
+                            Feb 2025 ordinance caps daytime noise at <strong>65 dB</strong> (55 dB quiet hours, $200/offense). Pile driving hits <strong>90–110 dB</strong>, and the MCP omits acoustic mitigation.
+                            <div class="finding-action">→ ACTION: Require an Acoustic Noise Monitoring &amp; Mitigation Plan.</div>
+                        </div>
+                    </div>
+
+                    <div class="finding-row">
+                        <div class="finding-head critical">
+                            <h3>03 // Boilerplate Template Error (Appendix A)</h3>
+                            <span class="card-tag tag-yellow">QA / QC</span>
+                        </div>
+                        <div class="finding-body">
+                            Sample report is addressed to <strong>Daniel O'Connell's Sons, Inc.</strong> (Holyoke, MA WWTP — Aug 2023) instead of BR 3-437.
+                            <div class="finding-action">→ ACTION: Replace with a project-specific sample report.</div>
+                        </div>
+                    </div>
+
+                    <div class="finding-row">
+                        <div class="finding-head">
+                            <h3>04 // Firm &amp; PE License Verification</h3>
+                            <span class="card-tag tag-green">VERIFIED</span>
+                        </div>
+                        <div class="finding-body">
+                            <strong>Dayton Documentation</strong> (NJ) is active; <strong>Robert J. Seeberger, PE</strong> holds an active Delaware PE license.
+                        </div>
+                    </div>
+
+                    <div class="finding-row">
+                        <div class="finding-head">
+                            <h3>05 // PPV Vibration Limits Validation</h3>
+                            <span class="card-tag tag-green">VERIFIED</span>
+                        </div>
+                        <div class="finding-body">
+                            <strong>0.35 in/s Action</strong> / <strong>0.50 in/s Limit</strong> aligns with <strong>USBM RI 8507</strong> for older structures.
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <footer class="footer">
+            <span>BR 3-437 // SR 54 LIGHTHOUSE RD — CONTRACT T202007303</span>
+            <span>INTERNAL TECHNICAL REFERENCE</span>
+        </footer>
+    </div>
+
+    <script>
+        /* ── TIMER LOGIC ──────────────────────────────────────── */
+        const targetDate = new Date('October 1, 2026 00:00:00').getTime();
+
+        function updateTimer() {
+            const now = Date.now();
+            const diff = targetDate - now;
+            const isFuture = diff > 0;
+            const dist = Math.abs(diff);
+
+            const title = document.getElementById('timer-title');
+            const desc = document.getElementById('timer-desc');
+            const badge = document.getElementById('timer-badge');
+            const nums = document.querySelectorAll('.t-num');
+
+            if (isFuture) {
+                title.textContent = '00 // Pre-Start Countdown';
+                desc.innerHTML = 'Until construction begins on <strong>October 1, 2026</strong>.';
+                badge.textContent = 'UPCOMING';
+                badge.className = 'card-tag tag-blue';
+                nums.forEach(n => { n.classList.add('mode-count'); n.classList.remove('mode-elapsed'); });
+            } else {
+                title.textContent = '00 // Construction Elapsed';
+                desc.innerHTML = 'Time active since start date <strong>October 1, 2026</strong>.';
+                badge.textContent = 'ACTIVE';
+                badge.className = 'card-tag tag-green';
+                nums.forEach(n => { n.classList.add('mode-elapsed'); n.classList.remove('mode-count'); });
+            }
+
+            document.getElementById('cd-days').textContent = String(Math.floor(dist / 86400000)).padStart(2, '0');
+            document.getElementById('cd-hours').textContent = String(Math.floor((dist % 86400000) / 3600000)).padStart(2, '0');
+            document.getElementById('cd-mins').textContent = String(Math.floor((dist % 3600000) / 60000)).padStart(2, '0');
+            document.getElementById('cd-secs').textContent = String(Math.floor((dist % 60000) / 1000)).padStart(2, '0');
+        }
+        setInterval(updateTimer, 1000);
+        updateTimer();
+
+        /* ── PROPERTY FILTER ──────────────────────────────────── */
+        function filterProps(group, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.prop-group').forEach(el => {
+                el.style.display = (group === 'all' || el.dataset.group === group) ? 'block' : 'none';
+            });
+        }
+
+        /* ── TABS + 3D PHASE SYNC ─────────────────────────────── */
+        let activePhase = 'during';
+        const phaseLabels = {
+            pre: ['SITE MODEL — PRE-CONSTRUCTION', 'BASELINE: 7 DAYS<br>GATE: SEP 30, 2026'],
+            during: ['SITE MODEL — DURING CONSTRUCTION', '6 SEISMOGRAPHS ACTIVE<br>LIMIT: 0.50 IN/SEC PPV'],
+            post: ['SITE MODEL — POST-CONSTRUCTION', 'POST-PILE H&amp;V: 3 MONTHS<br>FINAL REPORT: +10 DAYS'],
+            findings: ['SITE MODEL — AUDIT FINDINGS', '3 CRITICAL FLAGS<br>OPTICAL / NOISE / QA']
+        };
+
+        function openTab(evt, tabId, phase) {
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            evt.currentTarget.classList.add('active');
+            activePhase = phase;
+            document.getElementById('viewport-mode-label').textContent = phaseLabels[phase][0];
+            document.getElementById('hud-phase-note').innerHTML = phaseLabels[phase][1];
+        }
+
+        /* ── THREE.JS WEBGL LOW-POLY ARCHITECTURAL MAQUETTE ───── */
+        function bootWebGLScene() {
+            const canvas = document.getElementById('scene3d');
+            const stage = document.getElementById('stage3d');
+            const labelsRoot = document.getElementById('labels3d');
+
+            if (typeof THREE === 'undefined') {
+                // Retry briefly in case fallback CDN script is still loading
+                if (!window._threeRetry) {
+                    window._threeRetry = 1;
+                    setTimeout(bootWebGLScene, 600);
+                    return;
+                }
+                labelsRoot.innerHTML = '<div class="lbl-tag lbl-finding" style="left:50%;top:50%;transform:translate(-50%,-50%)">3D ENGINE BLOCKED: ALLOW CDNJS/JSDELIVR OR OPEN ONLINE</div>';
+                return;
+            }
+
+            let renderer;
+            try {
+                renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+            } catch (err) {
+                labelsRoot.innerHTML = '<div class="lbl-tag lbl-finding" style="left:50%;top:50%;transform:translate(-50%,-50%)">WEBGL DISABLED IN THIS BROWSER — ENABLE HARDWARE ACCELERATION</div>';
+                return;
+            }
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.outputEncoding = THREE.sRGBEncoding;
+
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x16181d);
+            scene.fog = new THREE.FogExp2(0x16181d, 0.012);
+
+            const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 160);
+
+            // Built-in smooth spherical orbit controller (zero external OrbitControls.js dependency)
+            const camTarget = new THREE.Vector3(0, 0.35, 0.15);
+            let orbitTheta = -0.12, orbitPhi = 0.82, orbitDist = 19.8;
+            let tgtTheta = orbitTheta, tgtPhi = orbitPhi, tgtDist = orbitDist;
+            let autoRotate = true;
+            let dragging = false, prevX = 0, prevY = 0;
+
+            stage.addEventListener('pointerdown', e => {
+                dragging = true;
+                prevX = e.clientX;
+                prevY = e.clientY;
+                stage.setPointerCapture(e.pointerId);
+            });
+            stage.addEventListener('pointermove', e => {
+                if (!dragging) return;
+                tgtTheta -= (e.clientX - prevX) * 0.0075;
+                tgtPhi = Math.max(0.10, Math.min(1.36, tgtPhi - (e.clientY - prevY) * 0.006));
+                prevX = e.clientX;
+                prevY = e.clientY;
+            });
+            stage.addEventListener('pointerup', () => { dragging = false; });
+            stage.addEventListener('pointercancel', () => { dragging = false; });
+            stage.addEventListener('wheel', e => {
+                e.preventDefault();
+                tgtDist = Math.max(8, Math.min(36, tgtDist + e.deltaY * 0.015));
+            }, { passive: false });
+
+            function updateOrbitCamera() {
+                if (autoRotate && !dragging) tgtTheta += 0.0018;
+                orbitTheta += (tgtTheta - orbitTheta) * 0.09;
+                orbitPhi   += (tgtPhi   - orbitPhi)   * 0.09;
+                orbitDist  += (tgtDist  - orbitDist)  * 0.09;
+                const sinP = Math.sin(orbitPhi);
+                camera.position.set(
+                    camTarget.x + orbitDist * sinP * Math.sin(orbitTheta),
+                    camTarget.y + orbitDist * Math.cos(orbitPhi),
+                    camTarget.z + orbitDist * sinP * Math.cos(orbitTheta)
+                );
+                camera.lookAt(camTarget);
+            }
+            updateOrbitCamera();
+
+            // Studio architectural lighting
+            const hemi = new THREE.HemisphereLight(0xe4ecff, 0x2c2b28, 0.72);
+            scene.add(hemi);
+
+            const sun = new THREE.DirectionalLight(0xfff4e2, 1.15);
+            sun.position.set(14, 22, 11);
+            sun.castShadow = true;
+            sun.shadow.mapSize.set(2048, 2048);
+            sun.shadow.camera.near = 2;
+            sun.shadow.camera.far = 60;
+            const d = 14;
+            sun.shadow.camera.left = -d;
+            sun.shadow.camera.right = d;
+            sun.shadow.camera.top = d;
+            sun.shadow.camera.bottom = -d;
+            sun.shadow.bias = -0.0005;
+            scene.add(sun);
+
+            const rim = new THREE.DirectionalLight(0x6b93ff, 0.30);
+            rim.position.set(-14, 9, -12);
+            scene.add(rim);
+
+            // Subtle architectural drafting grid below plinth
+            const gridHelper = new THREE.GridHelper(34, 34, 0x2d313a, 0x1e2128);
+            gridHelper.position.y = -0.92;
+            scene.add(gridHelper);
+
+            // Track all wireframe-toggleable materials
+            const wireMaterials = [];
+            function flatMat(color, opts = {}) {
+                const m = new THREE.MeshStandardMaterial({
+                    color,
+                    flatShading: true,
+                    roughness: opts.roughness !== undefined ? opts.roughness : 0.84,
+                    metalness: opts.metalness !== undefined ? opts.metalness : 0.04,
+                    emissive: opts.emissive || 0x000000,
+                    emissiveIntensity: opts.emissiveIntensity || 0
+                });
+                wireMaterials.push(m);
+                return m;
+            }
+
+            // Solid maquette plinth frame
+            const plinth = new THREE.Mesh(
+                new THREE.BoxGeometry(20.6, 0.42, 12.6),
+                flatMat(0x1f2126, { roughness: 0.95 })
+            );
+            plinth.position.set(0, -0.71, -0.05);
+            plinth.receiveShadow = true;
+            scene.add(plinth);
+
+            // Helper: Extrude any 2D XZ coastline polygon cleanly using Three.js Earcut (zero self-overlap!)
+            function addExtrudedLand(ptsXZ, baseY, height, color, roughness = 0.88) {
+                const shape = new THREE.Shape();
+                ptsXZ.forEach(([x, z], idx) => {
+                    if (idx === 0) shape.moveTo(x, -z);
+                    else shape.lineTo(x, -z);
+                });
+                shape.closePath();
+                const geo = new THREE.ExtrudeGeometry(shape, { depth: height, bevelEnabled: false });
+                const mesh = new THREE.Mesh(geo, flatMat(color, { roughness }));
+                mesh.rotation.x = -Math.PI / 2;
+                mesh.position.y = baseY;
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                scene.add(mesh);
+                return mesh;
+            }
+
+            function addBox(cx, cy, cz, sx, sy, sz, color, rotY = 0, parent = scene, opts = {}) {
+                const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), flatMat(color, opts));
+                mesh.position.set(cx, cy, cz);
+                mesh.rotation.y = rotY;
+                mesh.castShadow = opts.castShadow !== false;
+                mesh.receiveShadow = opts.receiveShadow !== false;
+                parent.add(mesh);
+                return mesh;
+            }
+
+            function addGableHouse(cx, baseY, cz, w, h, d, roofH, rotY, wallColor, roofColor, ridgeAlongX = true) {
+                const grp = new THREE.Group();
+                grp.position.set(cx, baseY, cz);
+                grp.rotation.y = rotY;
+
+                // Foundation plinth
+                addBox(0, 0.05, 0, w + 0.06, 0.10, d + 0.06, 0x767369, 0, grp);
+                // Walls
+                addBox(0, 0.10 + h / 2, 0, w, h, d, wallColor, 0, grp);
+
+                // Extruded triangular gable roof prism (solid, zero Z-fighting!)
+                const ow = w * 1.08, od = d * 1.08;
+                const span = ridgeAlongX ? od : ow;
+                const length = ridgeAlongX ? ow : od;
+                const rShape = new THREE.Shape();
+                rShape.moveTo(-span / 2, 0);
+                rShape.lineTo(span / 2, 0);
+                rShape.lineTo(0, roofH);
+                rShape.closePath();
+                const rGeo = new THREE.ExtrudeGeometry(rShape, { depth: length, bevelEnabled: false });
+                rGeo.translate(0, 0, -length / 2);
+                const roof = new THREE.Mesh(rGeo, flatMat(roofColor, { roughness: 0.78 }));
+                roof.position.y = 0.10 + h;
+                if (ridgeAlongX) roof.rotation.y = Math.PI / 2;
+                roof.castShadow = true;
+                roof.receiveShadow = true;
+                grp.add(roof);
+
+                scene.add(grp);
+                return grp;
+            }
+
+            function addTree(x, baseY, z, s = 1) {
+                const grp = new THREE.Group();
+                grp.position.set(x, baseY, z);
+                const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.04 * s, 0.06 * s, 0.28 * s, 5), flatMat(0x5b4632));
+                trunk.position.y = 0.14 * s;
+                trunk.castShadow = true;
+                grp.add(trunk);
+
+                const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.26 * s, 0.42 * s, 5), flatMat(0x47643e));
+                c1.position.y = 0.44 * s;
+                c1.castShadow = true;
+                grp.add(c1);
+
+                const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.19 * s, 0.34 * s, 5), flatMat(0x5b7c50));
+                c2.position.y = 0.68 * s;
+                c2.castShadow = true;
+                grp.add(c2);
+                scene.add(grp);
+            }
+
+            function makeBoat(len, beam, hullColor, cabinColor) {
+                const grp = new THREE.Group();
+                const hl = len / 2, hb = beam / 2;
+                const bShape = new THREE.Shape();
+                bShape.moveTo(-hl, -hb * 0.8);
+                bShape.lineTo(hl * 0.45, -hb);
+                bShape.lineTo(hl * 1.15, 0);
+                bShape.lineTo(hl * 0.45, hb);
+                bShape.lineTo(-hl, hb * 0.8);
+                bShape.closePath();
+                const hullGeo = new THREE.ExtrudeGeometry(bShape, { depth: 0.13, bevelEnabled: false });
+                const hull = new THREE.Mesh(hullGeo, flatMat(hullColor, { roughness: 0.6 }));
+                hull.rotation.x = -Math.PI / 2;
+                hull.castShadow = true;
+                grp.add(hull);
+                addBox(-hl * 0.2, 0.20, 0, len * 0.34, 0.15, beam * 0.54, cabinColor, 0, grp);
+                return grp;
+            }
+
+            // ── 1. ANIMATED LOW-POLY WATER (ASSAWOMAN BAY) ───────────────
+            const waterGeo = new THREE.PlaneGeometry(20.0, 12.0, 26, 18);
+            waterGeo.rotateX(-Math.PI / 2);
+            const waterBaseY = waterGeo.attributes.position.array.slice();
+            const waterMat = flatMat(0x0c49bf, { roughness: 0.30, metalness: 0.16 });
+            const waterMesh = new THREE.Mesh(waterGeo, waterMat);
+            waterMesh.position.set(0, -0.18, -0.05);
+            waterMesh.receiveShadow = true;
+            scene.add(waterMesh);
+
+            const LAND_TOP = 0.32;
+            const SR54_ANG = -0.27; // WNW -> ESE diagonal matching aerial photo
+
+            // ── 2. LANDMASSES (EXACT AERIAL PHOTO SILHOUETTE) ────────────
+            // West Shore (Selbyville: NW Catch 54 peninsula + SW residential bayfront)
+            addExtrudedLand([
+                [-9.8, -5.9], [-2.1, -5.9], [-1.25, -4.1], [-1.35, -1.65],
+                [-2.25, -0.55], [-2.70, 1.15], [-3.80, 3.25], [-5.25, 5.8],
+                [-9.8, 5.8]
+            ], -0.50, LAND_TOP + 0.50, 0x737e5a);
+
+            // NW Catch 54 / Madison Ave asphalt parking apron
+            addExtrudedLand([
+                [-8.5, -4.9], [-2.1, -4.8], [-1.5, -2.0], [-2.55, -1.05],
+                [-7.5, -2.4], [-8.8, -3.9]
+            ], LAND_TOP, 0.045, 0x8e9197, 0.92);
+
+            // SW residential sandy/riprap bay bank edge
+            addExtrudedLand([
+                [-2.35, -0.2], [-2.80, 1.18], [-3.90, 3.25], [-5.30, 5.65],
+                [-5.85, 5.65], [-4.45, 3.15], [-3.35, 1.10], [-2.95, -0.2]
+            ], LAND_TOP, 0.03, 0xc7bd9f, 0.92);
+
+            // NE Salt Marsh (East side, North of SR 54 — open wetland, no buildings!)
+            addExtrudedLand([
+                [4.05, -5.9], [9.8, -5.9], [9.8, 1.55], [4.15, 0.22],
+                [3.55, -1.9], [3.75, -4.2]
+            ], -0.50, LAND_TOP + 0.50, 0x6f7b4f);
+
+            // NE muddy brown tidal marsh pools
+            addExtrudedLand([
+                [5.8, -4.3], [7.5, -4.6], [8.4, -2.8], [7.6, -1.35],
+                [6.0, -1.75], [5.35, -3.1]
+            ], LAND_TOP, 0.035, 0x6c4f36, 0.95);
+            addExtrudedLand([
+                [4.6, -2.7], [5.35, -2.5], [5.25, -1.3], [4.3, -1.5]
+            ], LAND_TOP, 0.035, 0x785a3f, 0.95);
+
+            // SE Peninsula: Harpoon Hanna's + Huge Parking Lot + REAL carved southern marina cove!
+            addExtrudedLand([
+                [2.35, 0.65], [4.45, 0.55], [9.8, 1.65], [9.8, 5.8],
+                [4.35, 5.8], [4.35, 4.35], [0.55, 4.15], [-0.38, 2.85],
+                [0.62, 1.72]
+            ], -0.50, LAND_TOP + 0.50, 0x7f8862);
+
+            // Large Harpoon Rd asphalt parking lot
+            addExtrudedLand([
+                [2.55, 0.98], [4.45, 0.90], [9.45, 1.98], [9.45, 5.1],
+                [4.55, 4.75], [4.55, 4.15], [2.65, 3.95], [2.35, 2.1]
+            ], LAND_TOP, 0.045, 0x989a9f, 0.92);
+
+            // Harpoon Hanna's green waterfront lawn tip (SW tip of peninsula)
+            addExtrudedLand([
+                [0.05, 2.95], [0.85, 2.95], [0.92, 3.95], [-0.22, 3.78], [-0.36, 3.12]
+            ], LAND_TOP, 0.05, 0x5c823b, 0.9);
+
+            // Sandy beach / Carefree Boat Club edge (north edge of SE peninsula)
+            addExtrudedLand([
+                [2.2, 0.58], [4.15, 0.48], [4.22, 1.08], [2.1, 1.12]
+            ], LAND_TOP, 0.05, 0xd2c6a4, 0.92);
+
+            // ── 3. LOCAL STREETS (RD 58E, JEFFERSON, HARPOON) ────────────
+            // (SR 54 approaches + sloped bridge ramps are built aligned inside bridgeGrp below)
+            addBox(-5.60, LAND_TOP + 0.075,  0.55, 0.46, 0.05, 2.8,  0x393c42, -0.05);
+            addBox(-6.35, LAND_TOP + 0.075,  3.50, 0.46, 0.05, 3.8,  0x393c42, -0.36);
+            addBox(-8.35, LAND_TOP + 0.075,  2.15, 0.42, 0.05, 7.1,  0x3e4147, -0.38);
+            addBox( 6.85, LAND_TOP + 0.075,  4.15, 0.42, 0.05, 3.0,  0x3e4147,  0.04);
+
+            // Tiny low-poly parked cars in Harpoon Hanna's & Catch 54 lots for crisp scale
+            const carColors = [0xd9d7ce, 0x2d323b, 0x456080, 0xa83c32, 0x767a82];
+            for (let i = 0; i < 12; i++) {
+                const cx = 3.2 + (i % 6) * 0.65;
+                const cz = 1.75 + Math.floor(i / 6) * 0.95;
+                addBox(cx, LAND_TOP + 0.11, cz, 0.30, 0.12, 0.16, carColors[i % carColors.length], 0.04);
+            }
+            for (let i = 0; i < 6; i++) {
+                addBox(-6.6 + i * 0.58, LAND_TOP + 0.11, -3.55 + i * 0.18, 0.28, 0.12, 0.16, carColors[(i + 2) % carColors.length], -0.4);
+            }
+
+            // ── 4. BR 3-437 BRIDGE SPAN (DIAGONAL SR 54 OVER ASSAWOMAN BAY) ──
+            const bridgeGrp = new THREE.Group();
+            bridgeGrp.position.set(0.85, 0, -0.10);
+            bridgeGrp.rotation.y = SR54_ANG;
+            const BR_LEN = 7.6;
+
+            // Concrete abutments
+            addBox(-BR_LEN / 2 + 0.1, 0.38, 0, 0.62, 0.92, 1.52, 0xc3bfb2, 0, bridgeGrp);
+            addBox( BR_LEN / 2 - 0.1, 0.38, 0, 0.62, 0.92, 1.52, 0xc3bfb2, 0, bridgeGrp);
+
+            // 5 Concrete Piers / Bents across channel
+            for (let i = -2; i <= 2; i++) {
+                const px = i * 1.26;
+                // Waterline footings
+                addBox(px, -0.14, -0.36, 0.38, 0.28, 0.38, 0x878377, 0, bridgeGrp);
+                addBox(px, -0.14,  0.36, 0.38, 0.28, 0.38, 0x878377, 0, bridgeGrp);
+                // Dual columns
+                addBox(px, 0.26, -0.36, 0.24, 0.66, 0.24, 0xc6c2b6, 0, bridgeGrp);
+                addBox(px, 0.26,  0.36, 0.24, 0.66, 0.24, 0xc6c2b6, 0, bridgeGrp);
+                // Pier cap
+                addBox(px, 0.64, 0, 0.36, 0.16, 1.24, 0xd8d4c8, 0, bridgeGrp);
+            }
+
+            // Longitudinal bulb-T girders
+            for (const gz of [-0.42, -0.14, 0.14, 0.42]) {
+                addBox(0, 0.75, gz, BR_LEN - 0.2, 0.14, 0.10, 0xb1ada0, 0, bridgeGrp);
+            }
+            // Pale concrete bridge deck & roadway surface
+            addBox(0, 0.87, 0, BR_LEN, 0.16, 1.36, 0xe8e6de, 0, bridgeGrp);
+            addBox(0, 0.96, 0, BR_LEN, 0.03, 0.96, 0xcfcbbd, 0, bridgeGrp);
+            // Yellow dashed centerline
+            for (let i = -3; i <= 3; i++) {
+                addBox(i * 0.96, 0.985, 0, 0.48, 0.014, 0.06, 0xf0c400, 0, bridgeGrp, { castShadow: false });
+            }
+            // North & South concrete parapets
+            addBox(0, 1.04, -0.60, BR_LEN, 0.18, 0.13, 0xf2f1ea, 0, bridgeGrp);
+            addBox(0, 1.04,  0.60, BR_LEN, 0.18, 0.13, 0xf2f1ea, 0, bridgeGrp);
+
+            // Sloped Bridge Approach Ramps (West & East) rising smoothly from ground to deck
+            function addApproachRamp(xLow, xHigh, roadLowY, deckTopY) {
+                const len = Math.abs(xHigh - xLow);
+                const rise = deckTopY - roadLowY;
+                const slope = Math.atan2(rise, len);
+                const isWest = xLow < xHigh;
+                const dir = isWest ? 1 : -1;
+
+                // Solid sloped embankment prism (extruded side profile along Z)
+                const embShape = new THREE.Shape();
+                embShape.moveTo(xLow, LAND_TOP);
+                embShape.lineTo(xHigh, LAND_TOP);
+                embShape.lineTo(xHigh, deckTopY - 0.03);
+                embShape.lineTo(xLow, roadLowY - 0.02);
+                embShape.closePath();
+                const embGeo = new THREE.ExtrudeGeometry(embShape, { depth: 1.46, bevelEnabled: false });
+                embGeo.translate(0, 0, -0.73);
+                const embMesh = new THREE.Mesh(embGeo, flatMat(0x9a9689, { roughness: 0.92 }));
+                embMesh.castShadow = true;
+                embMesh.receiveShadow = true;
+                bridgeGrp.add(embMesh);
+
+                // Sloped asphalt roadway surface & side curbs
+                const midX = (xLow + xHigh) / 2;
+                const midY = (roadLowY + deckTopY) / 2;
+                const hyp = Math.hypot(len, rise);
+                const rampDeck = new THREE.Group();
+                rampDeck.position.set(midX, midY, 0);
+                rampDeck.rotation.z = dir * slope;
+                addBox(0, 0, 0, hyp + 0.08, 0.06, 1.12, 0x32353b, 0, rampDeck);
+                // Side concrete barrier / curb transition
+                addBox(0, 0.08, -0.58, hyp, 0.12, 0.10, 0xd8d5ca, 0, rampDeck);
+                addBox(0, 0.08,  0.58, hyp, 0.12, 0.10, 0xd8d5ca, 0, rampDeck);
+                // Dashed yellow centerline up the ramp
+                for (let k = -1; k <= 1; k++) {
+                    addBox(k * (hyp / 3.4), 0.036, 0, 0.45, 0.012, 0.055, 0xf0c400, 0, rampDeck, { castShadow: false });
+                }
+                bridgeGrp.add(rampDeck);
+            }
+
+            const ROAD_GROUND_Y = LAND_TOP + 0.085;
+            const BRIDGE_SURF_Y = 0.96;
+            // West ramp (-6.5 -> -3.8, lands cleanly before Rd 58E) + flat West SR 54 approach (-10.2 -> -6.5)
+            addApproachRamp(-6.5, -BR_LEN / 2, ROAD_GROUND_Y, BRIDGE_SURF_Y);
+            addBox(-8.35, ROAD_GROUND_Y, 0, 3.8, 0.07, 1.12, 0x32353b, 0, bridgeGrp);
+            // East ramp (+6.8 -> +3.8) + flat East SR 54 approach (+6.8 -> +9.1)
+            addApproachRamp( 6.8,  BR_LEN / 2, ROAD_GROUND_Y, BRIDGE_SURF_Y);
+            addBox( 7.95, ROAD_GROUND_Y, 0, 2.4, 0.07, 1.12, 0x32353b, 0, bridgeGrp);
+
+            scene.add(bridgeGrp);
+
+            // ── 5. BUILDINGS & DOCKS (MATCHING SATELLITE REFERENCE) ──────
+            // Catch 54 (NW elongated gray building + docks)
+            addGableHouse(-3.55, LAND_TOP + 0.04, -3.95, 2.35, 0.52, 0.94, 0.24, -0.58, 0xdcd9cf, 0x878b94, true);
+            addBox(-1.15, 0.02, -3.35, 1.38, 0.08, 0.24, 0x9b7e5b, -0.08);
+            addBox(-0.92, 0.02, -2.55, 1.18, 0.08, 0.24, 0x9b7e5b, -0.08);
+            // Papa Grande's / Aesthetic Center (NW near SR 54 — clear of West approach ramp)
+            addGableHouse(-4.45, LAND_TOP + 0.04, -2.75, 1.05, 0.42, 0.68, 0.24, -0.58, 0xecebe4, 0xb84a27, true);
+            addGableHouse(-5.35, LAND_TOP + 0.04, -3.35, 0.95, 0.40, 0.72, 0.22, -0.58, 0xdad6cb, 0x7a7e86, true);
+
+            // Harpoon Hanna's Complex (SE Peninsula — iconic L-shaped bright red roof)
+            addGableHouse(1.48, LAND_TOP + 0.04, 2.45, 1.68, 0.50, 1.04, 0.38,  0.52, 0xf0eee6, 0xc93a2b, true);
+            addGableHouse(0.95, LAND_TOP + 0.04, 3.05, 1.12, 0.44, 0.86, 0.30, -0.82, 0xf0eee6, 0xc93a2b, true);
+            // White waterfront patio + north dock pier + south marina dock
+            addBox(1.02, LAND_TOP + 0.08, 1.74, 1.16, 0.08, 0.68, 0xeae8df, 0.52);
+            addBox(1.30, 0.02, 0.85, 0.24, 0.08, 1.58, 0xa08564, -0.35);
+            addBox(2.45, 0.02, 4.42, 3.15, 0.08, 0.22, 0x9b7e5b, 0.04);
+            // Island Watersports (SE bottom of parking lot)
+            addGableHouse(4.78, LAND_TOP + 0.04, 3.72, 1.16, 0.42, 0.86, 0.26, 0.04, 0xe8e5db, 0xb83d2f, true);
+
+            // SW Residential Houses (Rd 58E waterfront + private docks — clear of West approach ramp)
+            addGableHouse(-4.10, LAND_TOP + 0.02, 1.10, 0.86, 0.44, 0.80, 0.26, -0.30, 0xecebe4, 0x9ba1a8, true);
+            addGableHouse(-4.60, LAND_TOP + 0.02, 2.20, 0.82, 0.42, 0.76, 0.24, -0.32, 0xdad6cb, 0x7c624a, false);
+            addGableHouse(-5.20, LAND_TOP + 0.02, 3.35, 0.90, 0.44, 0.84, 0.28, -0.35, 0xecebe4, 0x1e73be, true); // Blue roof!
+            addGableHouse(-6.00, LAND_TOP + 0.02, 4.50, 0.84, 0.40, 0.74, 0.24, -0.35, 0xe2ddd0, 0xb84a27, true);
+            // Private wooden docks
+            addBox(-3.05, 0.01, 1.35, 0.96, 0.06, 0.16, 0x9b7e5b, -0.25);
+            addBox(-3.65, 0.01, 2.50, 0.92, 0.06, 0.16, 0x9b7e5b, -0.30);
+            addBox(-4.45, 0.01, 3.80, 0.88, 0.06, 0.16, 0x9b7e5b, -0.34);
+
+            // Jefferson Ave homes
+            addGableHouse(-7.25, LAND_TOP + 0.02, 0.75, 0.78, 0.40, 0.72, 0.24, -0.38, 0xd5dce0, 0x4a5059, true);
+            addGableHouse(-7.85, LAND_TOP + 0.02, 1.55, 0.82, 0.42, 0.76, 0.26, -0.38, 0xecebe4, 0xe04e2a, false); // Red-orange roof
+            addGableHouse(-7.05, LAND_TOP + 0.02, 2.55, 0.76, 0.38, 0.72, 0.24, -0.38, 0xe3dfd3, 0x4f6272, true);
+            addGableHouse(-8.35, LAND_TOP + 0.02, 3.55, 0.80, 0.42, 0.72, 0.24, -0.38, 0xecebe4, 0x6e747d, true);
+
+            // Coastal low-poly pine trees
+            [
+                [-6.4, -4.2, 0.85], [-8.8, -2.5, 0.95], [-6.6, -0.2, 0.72],
+                [-8.9,  0.9, 0.85], [-6.8,  4.8, 0.80], [ 3.8, -4.6, 0.72],
+                [ 6.1,  5.0, 0.85], [ 8.5,  5.1, 0.90]
+            ].forEach(([tx, tz, ts]) => addTree(tx, LAND_TOP + 0.02, tz, ts));
+
+            // Moored low-poly boats (animated bob)
+            const boats = [
+                { x: -0.30, z: -3.65, ang: -0.08, c: 0x2b2c2f },
+                { x: -0.18, z: -2.85, ang: -0.08, c: 0x1e73be },
+                { x:  1.62, z:  1.12, ang: -0.35, c: 0xc93a2b },
+                { x:  1.25, z:  4.95, ang:  1.52, c: 0x2b2c2f },
+                { x:  2.05, z:  4.98, ang:  1.52, c: 0xc93a2b },
+                { x:  2.85, z:  5.00, ang:  1.52, c: 0x1e73be },
+            ].map((cfg, idx) => {
+                const b = makeBoat(0.70, 0.28, 0xecebe4, cfg.c);
+                b.position.set(cfg.x, -0.15, cfg.z);
+                b.rotation.y = cfg.ang;
+                scene.add(b);
+                return { mesh: b, phase: idx * 1.1 };
+            });
+
+            // ── 6. TWO TEMPORARY HALF-TRESTLES + TWO RED CRAWLER CRANES ──
+            // Initially on NORTH side (Phase 2); toggleable to SOUTH side (Phase 3)
+            const trestleGrp = new THREE.Group();
+            trestleGrp.position.set(0, 0, -1.48); // North side of BR 3-437 (Phase 2 default)
+            bridgeGrp.add(trestleGrp);
+
+            function buildHalfTrestle(xStart, xEnd) {
+                const len = Math.abs(xEnd - xStart);
+                const cx = (xStart + xEnd) / 2;
+                const grp = new THREE.Group();
+
+                // Steel pipe/H-pile bents driven into Assawoman Bay
+                const bents = 4;
+                for (let i = 0; i < bents; i++) {
+                    const bx = xStart + (i / (bents - 1)) * (xEnd - xStart);
+                    for (const bz of [-0.38, 0.38]) {
+                        const pile = new THREE.Mesh(
+                            new THREE.CylinderGeometry(0.055, 0.055, 0.92, 6),
+                            flatMat(0x3a3d42, { metalness: 0.35, roughness: 0.65 })
+                        );
+                        pile.position.set(bx, -0.02, bz);
+                        pile.castShadow = true;
+                        grp.add(pile);
+                    }
+                    // Steel transverse pile cap beam
+                    addBox(bx, 0.42, 0, 0.16, 0.11, 1.16, 0x4b5058, 0, grp, { metalness: 0.3 });
+                }
+                // Longitudinal steel stringers
+                for (const sz of [-0.36, 0, 0.36]) {
+                    addBox(cx, 0.50, sz, len + 0.15, 0.08, 0.09, 0x565c66, 0, grp, { metalness: 0.3 });
+                }
+                // Timber crane-mat decking + edge curbs
+                addBox(cx, 0.57, 0, len + 0.2, 0.07, 1.18, 0x9b7e5b, 0, grp);
+                addBox(cx, 0.63, -0.55, len + 0.2, 0.08, 0.08, 0x6e583e, 0, grp);
+                addBox(cx, 0.63,  0.55, len + 0.2, 0.08, 0.08, 0x6e583e, 0, grp);
+                trestleGrp.add(grp);
+            }
+
+            // West half-trestle (from West shore to mid-channel) & East half-trestle (from East shore to mid-channel)
+            buildHalfTrestle(-4.20, -0.95);
+            buildHalfTrestle( 0.95,  4.20);
+
+            function buildRedCrawlerCrane(cx) {
+                const crane = new THREE.Group();
+                crane.position.set(cx, 0.61, 0);
+
+                // Heavy dark steel crawler tracks
+                addBox(0, 0.09, -0.34, 0.96, 0.18, 0.18, 0x22252a, 0, crane);
+                addBox(0, 0.09,  0.34, 0.96, 0.18, 0.18, 0x22252a, 0, crane);
+                addBox(0, 0.14,  0,    0.66, 0.12, 0.54, 0x2e3138, 0, crane);
+
+                // Rotating upper turret (faces the bridge!)
+                const upper = new THREE.Group();
+                upper.position.y = 0.22;
+                // Red main house
+                addBox(0, 0.22, -0.05, 0.56, 0.38, 0.82, 0xd6281b, 0, upper, { roughness: 0.55 });
+                // Dark red counterweight rear block
+                addBox(0, 0.20, -0.52, 0.52, 0.30, 0.22, 0x9c1b12, 0, upper, { roughness: 0.6 });
+                // Operator cab with dark glass front
+                addBox(0.24, 0.23, 0.22, 0.24, 0.34, 0.34, 0xc92418, 0, upper);
+                addBox(0.24, 0.26, 0.39, 0.20, 0.20, 0.04, 0x1a2530, 0, upper, { roughness: 0.25, metalness: 0.3 });
+                // Gantry A-frame
+                addBox(0, 0.52, -0.25, 0.34, 0.24, 0.10, 0xb81f14, 0, upper);
+
+                // Tall red lattice boom angled out over the bridge
+                const boom = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.045, 0.095, 2.35, 4),
+                    flatMat(0xd6281b, { roughness: 0.5 })
+                );
+                boom.position.set(0, 1.15, 0.88);
+                boom.rotation.x = 0.58;
+                boom.castShadow = true;
+                upper.add(boom);
+
+                // Vertical hoist cable + hook block hanging near bridge pier
+                const cable = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.012, 0.012, 1.15, 4),
+                    flatMat(0x181a1e)
+                );
+                cable.position.set(0, 1.48, 1.50);
+                upper.add(cable);
+                addBox(0, 0.88, 1.50, 0.11, 0.14, 0.11, 0xf0c400, 0, upper);
+
+                crane.add(upper);
+                trestleGrp.add(crane);
+                return { crane, upper };
+            }
+
+            const craneWest = buildRedCrawlerCrane(-1.95);
+            const craneEast = buildRedCrawlerCrane( 1.95);
+            let trestleSide = 'north'; // Phase 2 default (North side)
+
+            window.setTrestlePhase = function(side) {
+                trestleSide = side;
+                const isNorth = (side === 'north');
+                trestleGrp.position.z = isNorth ? -1.48 : 1.48;
+                // Rotate cranes so their booms always reach toward the bridge
+                const yawTarget = isNorth ? 0 : Math.PI;
+                craneWest.upper.rotation.y = yawTarget - 0.18;
+                craneEast.upper.rotation.y = yawTarget + 0.18;
+                document.getElementById('btn-p2').classList.toggle('active', isNorth);
+                document.getElementById('btn-p3').classList.toggle('active', !isNorth);
+            };
+            window.setTrestlePhase('north');
+
+            // ── 7. SIX SEISMOGRAPH BEACONS + PHASE OVERLAYS ──────────────
+            const seismoSpecs = [
+                { p: [-2.70, 1.18, -3.50], lbl: 'S1' }, // Catch 54
+                { p: [-3.95, 1.12, -2.45], lbl: 'S2' }, // Papa Grande's / Aesthetic
+                { p: [-3.45, 1.10,  0.85], lbl: 'S3' }, // Rd 58E / Residential
+                { p: [ 2.35, 1.15,  1.15], lbl: 'S4' }, // Harpoon Hanna's North
+                { p: [ 1.35, 1.25,  2.45], lbl: 'S5' }, // Harpoon Hanna's Main
+                { p: [ 4.78, 1.15,  3.72], lbl: 'S6' }, // Island Watersports
+            ];
+
+            const seismoMeshes = seismoSpecs.map((s, idx) => {
+                // Dark anchor stem
+                addBox(s.p[0], s.p[1] - 0.38, s.p[2], 0.055, 0.65, 0.055, 0x111111);
+                const mat = flatMat(0xff3b00, { emissive: 0xff3b00, emissiveIntensity: 0.32, roughness: 0.35 });
+                const oct = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), mat);
+                oct.position.set(s.p[0], s.p[1] + 0.16, s.p[2]);
+                oct.castShadow = true;
+                scene.add(oct);
+                return { mesh: oct, mat, baseY: s.p[1] + 0.16, phase: idx * 0.9 };
+            });
+
+            // Expanding seismic ripple ring around active bridge pier
+            const ringMat = new THREE.MeshBasicMaterial({ color: 0xff3b00, transparent: true, opacity: 0.8, side: THREE.DoubleSide });
+            const rippleRing = new THREE.Mesh(new THREE.RingGeometry(0.92, 1.0, 40), ringMat);
+            rippleRing.rotation.x = -Math.PI / 2;
+            rippleRing.position.set(0.85, -0.06, -0.10);
+            scene.add(rippleRing);
+
+            // Findings optical sightline (Leica TPS1200)
+            const sightGeo = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(-2.70, 1.55, -3.50),
+                new THREE.Vector3( 1.35, 1.55,  2.45)
+            ]);
+            const sightMat = new THREE.LineDashedMaterial({ color: 0xf0c400, dashSize: 0.35, gapSize: 0.2 });
+            const sightLine = new THREE.Line(sightGeo, sightMat);
+            sightLine.computeLineDistances();
+            sightLine.visible = false;
+            scene.add(sightLine);
+
+            // ── 8. CRISP HTML PROJECTED LABELS ───────────────────────────
+            const labelItems = [];
+            function createLabel(text, worldVec, cls) {
+                const el = document.createElement('div');
+                el.className = 'lbl-tag ' + (cls || '');
+                el.textContent = text;
+                labelsRoot.appendChild(el);
+                const item = { el, vec: worldVec };
+                labelItems.push(item);
+                return item;
+            }
+
+            createLabel('CATCH 54', new THREE.Vector3(-4.45, 1.38, -4.55));
+            createLabel("HARPOON HANNA'S", new THREE.Vector3(0.45, 1.48, 3.45));
+            createLabel('SALT MARSH', new THREE.Vector3(6.85, 0.72, -3.15));
+            createLabel('SR 54 BRIDGE', new THREE.Vector3(0.85, 1.48, -0.10));
+
+            const seismoLabels = seismoSpecs.map(s =>
+                createLabel(s.lbl, new THREE.Vector3(s.p[0], s.p[1] + 0.58, s.p[2]), 'lbl-seismo')
+            );
+            const findingLabel = createLabel('TPS1200: ±2mm vs 2.54mm', new THREE.Vector3(-0.68, 1.85, -0.52), 'lbl-finding');
+            findingLabel.el.style.display = 'none';
+
+            // ── 9. CAMERA PRESETS & CONTROLS HOOKS ───────────────────────
+            window.setCamera = function(mode, btn) {
+                document.querySelectorAll('[data-cam]').forEach(b => b.classList.remove('active'));
+                if (btn) btn.classList.add('active');
+                if (mode === 'iso')  { tgtTheta = -0.12; tgtPhi = 0.82; tgtDist = 19.8; }
+                if (mode === 'top')  { tgtTheta =  0.00; tgtPhi = 0.14; tgtDist = 21.5; }
+                if (mode === 'side') { tgtTheta =  0.14; tgtPhi = 1.24; tgtDist = 17.5; }
+            };
+
+            let wireOn = false;
+            window.toggleWireframe = function() {
+                wireOn = !wireOn;
+                wireMaterials.forEach(m => { m.wireframe = wireOn; });
+                document.getElementById('btn-wire').classList.toggle('active', wireOn);
+            };
+
+            window.toggleSpin = function() {
+                autoRotate = !autoRotate;
+                document.getElementById('btn-spin').classList.toggle('active', autoRotate);
+            };
+
+            // Resize observer
+            function handleResize() {
+                const w = stage.clientWidth || 800;
+                const h = stage.clientHeight || 430;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h, false);
+            }
+            window.addEventListener('resize', handleResize);
+            handleResize();
+
+            // ── 10. ANIMATION LOOP ───────────────────────────────────────
+            const projVec = new THREE.Vector3();
+            let elapsed = 0;
+
+            function animate() {
+                requestAnimationFrame(animate);
+                elapsed += 0.016;
+
+                updateOrbitCamera();
+
+                // Gentle low-poly water vertex waves
+                const pos = waterGeo.attributes.position;
+                for (let i = 0; i < pos.count; i++) {
+                    const x = pos.getX(i);
+                    const z = pos.getZ(i);
+                    const base = waterBaseY[i * 3 + 1];
+                    pos.setY(i, base + Math.sin(x * 0.7 + elapsed * 1.6) * 0.045 + Math.cos(z * 0.9 - elapsed * 1.2) * 0.035);
+                }
+                pos.needsUpdate = true;
+                waterGeo.computeVertexNormals();
+
+                // Boat bobbing & trestle visibility
+                boats.forEach(b => {
+                    b.mesh.position.y = -0.16 + Math.sin(elapsed * 2.0 + b.phase) * 0.022;
+                });
+                const isActiveBuild = (activePhase === 'during' || activePhase === 'findings');
+                trestleGrp.visible = isActiveBuild;
+                // Subtle crane swing animation while active
+                if (isActiveBuild) {
+                    const baseYaw = trestleSide === 'north' ? 0 : Math.PI;
+                    craneWest.upper.rotation.y = baseYaw - 0.18 + Math.sin(elapsed * 0.55) * 0.12;
+                    craneEast.upper.rotation.y = baseYaw + 0.18 + Math.cos(elapsed * 0.48) * 0.12;
+                }
+
+                // Phase-synced seismograph beacon colors & bob
+                const beaconHex = activePhase === 'post' ? 0x00a859 : (activePhase === 'pre' ? 0xf0c400 : 0xff3b00);
+                seismoMeshes.forEach((s, idx) => {
+                    s.mesh.position.y = s.baseY + Math.sin(elapsed * 2.8 + s.phase) * 0.06;
+                    s.mesh.rotation.y = elapsed * 1.1 + s.phase;
+                    s.mat.color.setHex(beaconHex);
+                    s.mat.emissive.setHex(beaconHex);
+                    seismoLabels[idx].el.className = 'lbl-tag lbl-seismo' +
+                        (activePhase === 'pre' ? ' phase-pre' : (activePhase === 'post' ? ' phase-post' : ''));
+                });
+
+                // Seismic ripple & Findings sightline
+                rippleRing.visible = isActiveBuild;
+                if (isActiveBuild) {
+                    const s = 0.6 + ((elapsed * 1.35) % 3.4);
+                    rippleRing.scale.set(s, s, 1);
+                    ringMat.opacity = Math.max(0, 0.85 * (1 - s / 4.0));
+                }
+                const isFindings = activePhase === 'findings';
+                sightLine.visible = isFindings;
+                findingLabel.el.style.display = isFindings ? 'block' : 'none';
+
+                renderer.render(scene, camera);
+
+                // Update crisp 2D projected labels
+                const w = stage.clientWidth;
+                const h = stage.clientHeight;
+                for (const item of labelItems) {
+                    if (item === findingLabel && !isFindings) continue;
+                    projVec.copy(item.vec).project(camera);
+                    if (projVec.z > 1) {
+                        item.el.style.visibility = 'hidden';
+                    } else {
+                        item.el.style.visibility = 'visible';
+                        item.el.style.left = ((projVec.x * 0.5 + 0.5) * w) + 'px';
+                        item.el.style.top  = ((-projVec.y * 0.5 + 0.5) * h) + 'px';
+                    }
+                }
+            }
+            animate();
+        }
+        window.addEventListener('load', bootWebGLScene);
+    </script>
+</body>
+</html>
